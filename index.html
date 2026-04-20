@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이창진 | IT Infrastructure Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1e2330;
+    --accent: #00d4aa;
+    --accent2: #4f8ef7;
+    --accent3: #f7724f;
+    --text: #e8eaf0;
+    --muted: #5a6175;
+    --dim: #2a3045;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 999;
+  }
+
+  /* NOISE TEXTURE */
+  body::after {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 998; opacity: 0.4;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 56px;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--muted); font-weight: 400; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--muted);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,212,170,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(0,212,170,0); }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 3rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.4;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,170,0.06) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,142,247,0.05) 0%, transparent 70%);
+    bottom: 50px; right: 0;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; max-width: 900px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 2rem;
+    border: 1px solid rgba(0,212,170,0.2);
+    padding: 5px 12px; border-radius: 2px;
+  }
+  .hero-tag::before { content: '▶'; font-size: 8px; }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: -3px;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .hero-name .accent { color: var(--accent); }
+  .hero-desc {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 3rem;
+    line-height: 1.9;
+  }
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 0.05em;
+    border-radius: 2px; cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0a0c10; font-weight: 700;
+  }
+  .btn-primary:hover { background: #00f0c0; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-terminal {
+    position: absolute; right: 3rem; top: 50%;
+    transform: translateY(-50%);
+    width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: none;
+  }
+  @media(min-width: 1100px) { .hero-terminal { display: block; } }
+  .terminal-bar {
+    background: var(--surface2);
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .t-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .t-dot.r { background: #f7724f; }
+  .t-dot.y { background: #f7b24f; }
+  .t-dot.g { background: #4ff7a0; }
+  .terminal-title { font-size: 11px; color: var(--muted); margin-left: 6px; letter-spacing: 0.05em; }
+  .terminal-body { padding: 20px; font-size: 12px; line-height: 2; }
+  .t-line { display: flex; gap: 8px; }
+  .t-prompt { color: var(--accent); }
+  .t-cmd { color: var(--text); }
+  .t-out { color: var(--muted); padding-left: 8px; }
+  .t-key { color: var(--accent2); }
+  .t-val { color: #f7d24f; }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--accent); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* SECTIONS */
+  section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .section-num { font-size: 11px; color: var(--accent); letter-spacing: 0.15em; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 36px;
+    letter-spacing: -1px;
+  }
+  .section-line {
+    flex: 1; height: 1px; background: var(--border); margin-left: 1rem;
+  }
+
+  /* SKILLS */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .skill-card {
+    background: var(--surface);
+    padding: 1.5rem;
+    transition: background 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .skill-card:hover { background: var(--surface2); }
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-icon {
+    font-size: 24px; margin-bottom: 12px;
+  }
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 15px; margin-bottom: 8px;
+    color: var(--text);
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 10px; letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border: 1px solid var(--dim);
+    color: var(--muted);
+    border-radius: 2px;
+  }
+  .tag.accent { border-color: rgba(0,212,170,0.3); color: var(--accent); }
+  .tag.blue { border-color: rgba(79,142,247,0.3); color: var(--accent2); }
+  .tag.orange { border-color: rgba(247,114,79,0.3); color: var(--accent3); }
+
+  /* PROJECTS */
+  .projects-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .project-card {
+    background: var(--surface);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .project-card:hover { background: var(--surface2); }
+  .project-num { font-size: 11px; color: var(--dim); margin-bottom: 8px; }
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 20px;
+    color: var(--text); margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .project-desc { font-size: 13px; color: var(--muted); max-width: 620px; margin-bottom: 16px; }
+  .project-meta { display: flex; gap: 1.5rem; font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .project-meta span { display: flex; align-items: center; gap: 5px; }
+  .project-badge {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-live { background: rgba(0,212,170,0.12); color: var(--accent); border: 1px solid rgba(0,212,170,0.25); }
+  .badge-arch { background: rgba(79,142,247,0.12); color: var(--accent2); border: 1px solid rgba(79,142,247,0.25); }
+  .badge-sec { background: rgba(247,114,79,0.12); color: var(--accent3); border: 1px solid rgba(247,114,79,0.25); }
+
+  /* METRICS */
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 4rem; }
+  .metric-card { background: var(--surface); padding: 2rem 1.5rem; }
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 42px;
+    letter-spacing: -2px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .metric-val .unit { font-size: 20px; }
+  .metric-label { font-size: 12px; color: var(--muted); letter-spacing: 0.05em; }
+
+  /* CERT */
+  .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .cert-card {
+    background: var(--surface); padding: 1.5rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: background 0.2s;
+  }
+  .cert-card:hover { background: var(--surface2); }
+  .cert-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--dim);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .cert-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .cert-org { font-size: 12px; color: var(--muted); }
+  .cert-year { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+  /* CONTACT */
+  .contact-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 2rem; align-items: center;
+  }
+  .contact-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 32px;
+    letter-spacing: -1px; margin-bottom: 8px;
+  }
+  .contact-sub { font-size: 13px; color: var(--muted); }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-link-icon { font-size: 14px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--dim); letter-spacing: 0.05em;
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media(max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 80px 1.5rem 3rem; }
+    .hero-name { font-size: 52px; letter-spacing: -2px; }
+    .contact-block { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">이창진<span>.infra</span></div>
+  <div class="nav-links">
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#certs">Certs</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    구직 중
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">IT Infrastructure Engineer</div>
+    <h1 class="hero-name">이창진<br><span class="accent">Infra.</span></h1>
+    <p class="hero-desc">
+      <strong>클라우드 아키텍처</strong>와 <strong>시스템 자동화</strong>를 중심으로 
+      안정적이고 확장 가능한 인프라를 설계합니다.<br>
+      AWS · Linux · Docker · CI/CD 파이프라인 구축 경험 보유.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">▶ 프로젝트 보기</a>
+      <a href="#contact" class="btn btn-outline">✉ 연락하기</a>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="hero-terminal">
+    <div class="terminal-bar">
+      <div class="t-dot r"></div>
+      <div class="t-dot y"></div>
+      <div class="t-dot g"></div>
+      <div class="terminal-title">~ infra-status</div>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> whoami</span></div>
+      <div class="t-line"><span class="t-out">이창진 / IT Infrastructure Engineer</span></div>
+      <div class="t-line" style="margin-top:8px"><span class="t-prompt">$</span><span class="t-cmd"> cat skills.yml</span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">cloud:</span> <span class="t-val">AWS, GCP</span></span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">container:</span> <span class="t-val">Docker, K8s</span></span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">iac:</span> <span class="t-val">Terraform, Ansible</span></span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">monitoring:</span> <span class="t-val">Prometheus, Grafana</span></span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">cicd:</span> <span class="t-val">Jenkins, GitHub Actions</span></span></div>
+      <div class="t-line" style="margin-top:8px"><span class="t-prompt">$</span><span class="t-cmd"> uptime</span></div>
+      <div class="t-line"><span class="t-out">99.97% availability · 3yr experience</span></div>
+      <div class="t-line" style="margin-top:8px"><span class="t-prompt">$</span><span class="t-cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<div style="max-width:1100px;margin:0 auto;padding:0 3rem;">
+  <div class="metrics-row reveal">
+    <div class="metric-card">
+      <div class="metric-val">99<span class="unit">%</span></div>
+      <div class="metric-label">시스템 가용성 (SLA)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">40<span class="unit">%</span></div>
+      <div class="metric-label">배포 시간 단축</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">12<span class="unit">+</span></div>
+      <div class="metric-label">완료 인프라 프로젝트</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">3<span class="unit">yr</span></div>
+      <div class="metric-label">인프라 구축 경험</div>
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Skills</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="skill-icon">☁️</div>
+      <div class="skill-name">Cloud Platform</div>
+      <div style="font-size:12px;color:var(--muted)">AWS, GCP 기반 멀티 클라우드 아키텍처 설계 및 운영</div>
+      <div class="skill-tags">
+        <span class="tag accent">AWS EC2</span>
+        <span class="tag accent">S3</span>
+        <span class="tag accent">RDS</span>
+        <span class="tag accent">VPC</span>
+        <span class="tag accent">CloudWatch</span>
+        <span class="tag blue">GCP GKE</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🐳</div>
+      <div class="skill-name">Container & Orchestration</div>
+      <div style="font-size:12px;color:var(--muted)">컨테이너 기반 마이크로서비스 환경 구성 및 오케스트레이션</div>
+      <div class="skill-tags">
+        <span class="tag blue">Docker</span>
+        <span class="tag blue">Kubernetes</span>
+        <span class="tag blue">Helm</span>
+        <span class="tag">Docker Compose</span>
+        <span class="tag">Harbor</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⚙️</div>
+      <div class="skill-name">IaC & Automation</div>
+      <div style="font-size:12px;color:var(--muted)">코드형 인프라로 선언적 환경 관리 및 자동화</div>
+      <div class="skill-tags">
+        <span class="tag orange">Terraform</span>
+        <span class="tag orange">Ansible</span>
+        <span class="tag">Packer</span>
+        <span class="tag">CloudFormation</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🔄</div>
+      <div class="skill-name">CI/CD Pipeline</div>
+      <div style="font-size:12px;color:var(--muted)">자동화된 빌드·테스트·배포 파이프라인 구축</div>
+      <div class="skill-tags">
+        <span class="tag accent">GitHub Actions</span>
+        <span class="tag">Jenkins</span>
+        <span class="tag">ArgoCD</span>
+        <span class="tag blue">GitOps</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">📊</div>
+      <div class="skill-name">Monitoring & Observability</div>
+      <div style="font-size:12px;color:var(--muted)">실시간 메트릭 수집, 로그 분석, 알림 체계 구성</div>
+      <div class="skill-tags">
+        <span class="tag orange">Prometheus</span>
+        <span class="tag orange">Grafana</span>
+        <span class="tag">ELK Stack</span>
+        <span class="tag">Loki</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🛡️</div>
+      <div class="skill-name">Security & Network</div>
+      <div style="font-size:12px;color:var(--muted)">네트워크 보안 설계, 취약점 관리, 접근 제어</div>
+      <div class="skill-tags">
+        <span class="tag">IAM</span>
+        <span class="tag blue">Zero Trust</span>
+        <span class="tag">WAF</span>
+        <span class="tag accent">Defense in Depth</span>
+        <span class="tag">VPN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Projects</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-list reveal">
+
+    <div class="project-card">
+      <div>
+        <div class="project-num">PROJECT 001</div>
+        <div class="project-title">AdCheck 허위광고 탐지 서비스 인프라</div>
+        <div class="project-desc">
+          Spring Boot + FastAPI + KoBERT 기반 허위광고 탐지 서비스의 클라우드 인프라 구축. 
+          GitHub Actions 기반 CI/CD 파이프라인 자동화, 멀티 서버 Docker Compose 배포, 
+          H2/MySQL 환경 분리 운영.
+        </div>
+        <div class="skill-tags" style="margin-top:12px;">
+          <span class="tag accent">AWS EC2</span>
+          <span class="tag blue">Docker</span>
+          <span class="tag accent">GitHub Actions</span>
+          <span class="tag">Spring Boot</span>
+          <span class="tag">FastAPI</span>
+          <span class="tag orange">KoBERT</span>
+        </div>
+        <div class="project-meta" style="margin-top:16px;">
+          <span>📅 2024.09 – 진행 중</span>
+          <span>👥 2인 팀</span>
+          <span>🔗 GitHub</span>
+        </div>
+      </div>
+      <div><span class="project-badge badge-live">LIVE</span></div>
+    </div>
+
+    <div class="project-card">
+      <div>
+        <div class="project-num">PROJECT 002</div>
+        <div class="project-title">Kubernetes 클러스터 구축 및 GitOps 파이프라인</div>
+        <div class="project-desc">
+          On-premise Kubernetes 클러스터(kubeadm) 구축 및 ArgoCD를 활용한 GitOps 기반 배포 자동화. 
+          Helm Chart 패키징, Prometheus + Grafana 모니터링 스택 통합, HPA 기반 오토스케일링 구성.
+        </div>
+        <div class="skill-tags" style="margin-top:12px;">
+          <span class="tag blue">Kubernetes</span>
+          <span class="tag blue">ArgoCD</span>
+          <span class="tag">Helm</span>
+          <span class="tag orange">Prometheus</span>
+          <span class="tag orange">Grafana</span>
+          <span class="tag accent">GitOps</span>
+        </div>
+        <div class="project-meta" style="margin-top:16px;">
+          <span>📅 2024.03 – 2024.06</span>
+          <span>👤 개인</span>
+          <span>🔗 GitHub</span>
+        </div>
+      </div>
+      <div><span class="project-badge badge-arch">ARCH</span></div>
+    </div>
+
+    <div class="project-card">
+      <div>
+        <div class="project-num">PROJECT 003</div>
+        <div class="project-title">Terraform IaC AWS 멀티 환경 관리</div>
+        <div class="project-desc">
+          Terraform을 사용한 AWS 인프라 코드화. Dev / Staging / Prod 환경을 workspace로 분리 관리하며 
+          VPC, 서브넷, 보안 그룹, RDS, ALB 등 핵심 리소스 전체 IaC 적용. 상태 파일 S3 원격 백엔드 + DynamoDB 잠금.
+        </div>
+        <div class="skill-tags" style="margin-top:12px;">
+          <span class="tag orange">Terraform</span>
+          <span class="tag accent">AWS VPC</span>
+          <span class="tag accent">ALB</span>
+          <span class="tag accent">RDS</span>
+          <span class="tag">S3 Backend</span>
+          <span class="tag">DynamoDB</span>
+        </div>
+        <div class="project-meta" style="margin-top:16px;">
+          <span>📅 2023.10 – 2024.01</span>
+          <span>👤 개인</span>
+          <span>🔗 GitHub</span>
+        </div>
+      </div>
+      <div><span class="project-badge badge-arch">IaC</span></div>
+    </div>
+
+    <div class="project-card">
+      <div>
+        <div class="project-num">PROJECT 004</div>
+        <div class="project-title">ELK 스택 기반 보안 로그 분석 시스템</div>
+        <div class="project-desc">
+          Elasticsearch + Logstash + Kibana 스택으로 서버 보안 로그 중앙 집중 수집 및 시각화. 
+          Filebeat 에이전트 배포, 이상 접근 패턴 탐지 Rule 작성, Watcher 기반 실시간 알림 구성.
+        </div>
+        <div class="skill-tags" style="margin-top:12px;">
+          <span class="tag">Elasticsearch</span>
+          <span class="tag">Logstash</span>
+          <span class="tag orange">Kibana</span>
+          <span class="tag">Filebeat</span>
+          <span class="tag blue">Security</span>
+          <span class="tag accent">SIEM</span>
+        </div>
+        <div class="project-meta" style="margin-top:16px;">
+          <span>📅 2023.06 – 2023.09</span>
+          <span>👥 3인 팀</span>
+          <span>🔗 GitHub</span>
+        </div>
+      </div>
+      <div><span class="project-badge badge-sec">SEC</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Certifications</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-grid reveal">
+    <div class="cert-card">
+      <div class="cert-icon">☁️</div>
+      <div>
+        <div class="cert-name">AWS Solutions Architect Associate</div>
+        <div class="cert-org">Amazon Web Services</div>
+        <div class="cert-year">취득 예정 · 2025</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🐳</div>
+      <div>
+        <div class="cert-name">Certified Kubernetes Administrator (CKA)</div>
+        <div class="cert-org">CNCF / Linux Foundation</div>
+        <div class="cert-year">취득 예정 · 2025</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🖥️</div>
+      <div>
+        <div class="cert-name">정보처리기사</div>
+        <div class="cert-org">한국산업인력공단</div>
+        <div class="cert-year">취득 · 2024</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🛡️</div>
+      <div>
+        <div class="cert-name">리눅스마스터 2급</div>
+        <div class="cert-org">한국정보통신진흥협회 (KAIT)</div>
+        <div class="cert-year">취득 · 2023</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Contact</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-block reveal">
+    <div>
+      <div class="contact-title">함께 일하고 싶으신가요?</div>
+      <div class="contact-sub">인프라 설계부터 운영 자동화까지, 언제든지 연락 주세요.</div>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:your.email@example.com" class="contact-link">
+        <span class="contact-link-icon">✉</span>
+        your.email@example.com
+      </a>
+      <a href="https://github.com/your-username" class="contact-link">
+        <span class="contact-link-icon">⬡</span>
+        github.com/your-username
+      </a>
+      <a href="https://linkedin.com/in/your-profile" class="contact-link">
+        <span class="contact-link-icon">in</span>
+        linkedin.com/in/your-profile
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 이창진 · IT Infrastructure Engineer</span>
+  <span>Built with HTML · Hosted on GitHub Pages</span>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
